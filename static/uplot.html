@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+ <head>
+  <meta charset='utf-8'>
+  <title>Ping Chart</title>
+  <meta name='viewport' content='width=device-width, initial-scale=1'>
+
+  <link rel='stylesheet' href='/static/uPlot.min.css'>
+  <style>
+   body {
+    margin: 0;
+   }
+
+a { display: block;}
+   .u-legend.u-inline .u-value {
+    width: 150px;
+    text-align: left;
+   }
+  </style>
+ </head>
+ <body>
+  <div id=chart ></div>
+  <script src='/static/uPlot.iife.min.js'></script>
+
+  <script>
+
+var u = undefined;
+var chartset = 0;
+var data_window=[];
+
+function makeChart() {
+    let params = new URLSearchParams(document.location.search);
+    w = params.get('w');
+    h = params.get('h');
+    w ||= 1920;
+    h ||= 1080;
+
+    const opts = {
+        width: w,
+        height: h,
+        series: [
+            {},
+            {
+                label: 'Ping Data',
+                stroke: 'red',
+                width: 2,
+                fill: 'rgba(255,0,0,0.1)'
+            }
+        ],
+    };
+
+    refresh();
+    u = new uPlot(opts, data_window, document.getElementById('chart'));
+    chartset = 1;
+};
+
+async function refresh(event)
+{
+    let params = new URLSearchParams(document.location.search);
+    log = params.get('log');
+    if ( log == null) return;
+
+ fetch('/log?log='+params.get('log')).then((response) => response.text())
+ .then((data) => {
+
+ data_window = JSON.parse(data);
+
+    if(chartset)
+      u.setData(data_window);
+
+    });
+    setTimeout(refresh,1000);
+};
+window.addEventListener('load', makeChart);
+  </script>
+ </body>
+</html>
